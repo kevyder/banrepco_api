@@ -6,12 +6,12 @@ authors = [{ name = "Kevin Rodríguez", email = "kyrodriguez97@gmail.com" }]
 requires-python = ">=3.13,<3.15"
 readme = "README.md"
 dependencies = [
-    "alembic==1.18.5",
-    "fastapi-pagination==0.15.15",
-    "fastapi[standard]==0.141.1",
+    "alembic==1.20.1",
+    "fastapi-pagination==0.16.3",
+    "fastapi[standard]==0.165.0",
     "sqlalchemy-libsql==0.2.0",
-    "uvicorn==0.52.4",
-    "pydantic==2.13.4",
+    "uvicorn==0.55.0",
+    "pydantic==2.14.4",
     "schedule==1.2.2",
     "requests==2.34.2",
     "xmltodict==1.0.4",
@@ -19,8 +19,8 @@ dependencies = [
 
 [dependency-groups]
 test = [
-    "pytest==9.0.3",
-    "pytest-env==1.6.0",
+    "pytest==9.2.0",
+    "pytest-env==1.8.8",
     "pytest-cov==7.1.0",
 ]
 dev = [
