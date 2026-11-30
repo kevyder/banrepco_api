@@ -1,4 +1,20 @@
 services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-banrepco}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-banrepco}
+      POSTGRES_DB: ${POSTGRES_DB:-banrepco}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
 
   banrepco-api:
     build:
@@ -9,10 +25,22 @@ services:
     volumes:
       - ./:/api
     env_file:
-      - .env
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${POSTGRES_DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-banrepco}:${POSTGRES_PASSWORD:-banrepco}@postgres:5432/${POSTGRES_DB:-banrepco}}
+    depends_on:
+      postgres:
+        condition: service_healthy
     command: >
       bash -c "alembic upgrade head
       && fastapi dev src/main.py --host 0.0.0.0 --port 3000 --reload"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=3))['status'] == 'healthy'"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
 
   banrepco-scheduler:
     build:
@@ -21,5 +49,14 @@ services:
     volumes:
       - ./:/api
     env_file:
-      - .env
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${POSTGRES_DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-banrepco}:${POSTGRES_PASSWORD:-banrepco}@postgres:5432/${POSTGRES_DB:-banrepco}}
+    depends_on:
+      banrepco-api:
+        condition: service_healthy
     command: ["bash", "/api/scripts/start_scheduler.sh"]
+
+volumes:
+  postgres_data:

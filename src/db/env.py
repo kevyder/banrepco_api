@@ -4,6 +4,9 @@ from logging.config import fileConfig
 from alembic import context
 
 from src.db.db_engine import db_engine
+from src.models.base import Base
+from src.models.inflation import Inflation  # noqa: F401
+from src.models.trm import TRM  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -13,11 +16,6 @@ config = context.config
 # This line sets up loggers basically.
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
-
-from src.models.base import Base
-# add your model's MetaData object here
-# for 'autogenerate' support
-from src.models.inflation import Inflation
 
 # target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata

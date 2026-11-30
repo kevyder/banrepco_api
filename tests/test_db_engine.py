@@ -1,18 +1,25 @@
 import pytest
+from sqlalchemy.pool import QueuePool
 
 from src.db import db_engine
 
 
-def test_sync_engine_does_not_reuse_libsql_connections(monkeypatch: pytest.MonkeyPatch):
+def test_sync_engine_uses_database_url(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("ENVIRONMENT", "development")
-    monkeypatch.setattr(db_engine, "get_database_url", lambda: "sqlite+libsql://")
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://user:password@localhost:5432/banrepco")
     engine = db_engine.create_sync_engine()
 
     try:
-        with engine.connect() as connection:
-            previous_connection = connection.connection.driver_connection
-
-        with engine.connect() as connection:
-            assert connection.connection.driver_connection is not previous_connection
+        assert engine.url.drivername == "postgresql+psycopg"
+        assert engine.url.host == "localhost"
+        assert isinstance(engine.pool, QueuePool)
+        assert engine.pool._pre_ping is True
     finally:
         engine.dispose()
+
+
+def test_missing_database_url(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    with pytest.raises(ValueError, match="DATABASE_URL is required"):
+        db_engine.get_database_url()
