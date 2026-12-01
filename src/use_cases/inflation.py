@@ -109,29 +109,3 @@ class InflationUseCase:
             query = query.order_by(asc(Inflation.year), asc(Inflation.month))
 
         return query
-
-    async def insert_inflation_data(self, inflation_data: InflationData) -> None:
-        """
-        Insert a new inflation record into the database.
-
-        Args:
-            inflation_data: The inflation data to insert
-        """
-
-        inflation_existing_record = (
-            self.db_session.query(Inflation)
-            .filter(Inflation.year == inflation_data.year, Inflation.month == inflation_data.month)
-            .first()
-        )
-
-        if inflation_existing_record:
-            return
-
-        new_record = Inflation(
-            year=inflation_data.year,
-            month=inflation_data.month,
-            annual_inflation_rate=inflation_data.annual_inflation_rate,
-            target=inflation_data.target,
-        )
-        self.db_session.add(new_record)
-        self.db_session.commit()

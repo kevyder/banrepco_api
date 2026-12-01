@@ -40,5 +40,3 @@ jobs:
     steps:
       - name: Trigger API deployment
         run: curl -X POST "${{ secrets.DOKPLOY_API_WEBHOOK_URL }}"
-      - name: Trigger Scheduler deployment
-        run: curl -X POST "${{ secrets.DOKPLOY_SCHEDULER_WEBHOOK_URL }}"

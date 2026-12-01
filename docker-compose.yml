@@ -42,21 +42,5 @@ services:
       retries: 12
       start_period: 20s
 
-  banrepco-scheduler:
-    build:
-      context: ./
-      dockerfile: Dockerfile
-    volumes:
-      - ./:/api
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      DATABASE_URL: ${POSTGRES_DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-banrepco}:${POSTGRES_PASSWORD:-banrepco}@postgres:5432/${POSTGRES_DB:-banrepco}}
-    depends_on:
-      banrepco-api:
-        condition: service_healthy
-    command: ["bash", "/api/scripts/start_scheduler.sh"]
-
 volumes:
   postgres_data:

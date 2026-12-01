@@ -29,12 +29,7 @@ class TRMUseCase:
         query = self.db_session.query(TRM)
         query = query.with_entities(TRM.date, TRM.value)
 
-        if sort_order == "asc":
-            query = query.order_by(TRM.date.asc())
-        else:
-            query = query.order_by(TRM.date.desc())
-
-        return query
+        return query.order_by(TRM.date.asc() if sort_order == "asc" else TRM.date.desc())
 
     async def get_trm_by_date(self, specific_date: date) -> TRMData | None:
         """
@@ -56,10 +51,7 @@ class TRMUseCase:
         return trm
 
     async def get_trm_by_date_range(
-        self,
-        start_date: date,
-        end_date: date,
-        sort_order: Literal["asc", "desc"] = "desc"
+        self, start_date: date, end_date: date, sort_order: Literal["asc", "desc"] = "desc"
     ):
         """
         Get TRM data for a specific date range.
@@ -76,30 +68,6 @@ class TRMUseCase:
         query = self.db_session.query(TRM)
         query = query.with_entities(TRM.date, TRM.value)
 
-        query = query.filter(
-            TRM.date >= start_date,
-            TRM.date <= end_date
-        )
+        query = query.filter(TRM.date >= start_date, TRM.date <= end_date)
 
-        if sort_order == "asc":
-            query = query.order_by(TRM.date.asc())
-        else:
-            query = query.order_by(TRM.date.desc())
-
-        return query
-
-    async def insert_trm_data(self, trm_data: TRMData) -> None:
-        """
-        Insert a new TRM record into the database.
-
-        Args:
-            trm_data: The TRM data to insert
-        """
-
-        trm_existing_record = self.db_session.query(TRM).filter(TRM.date == trm_data.date).first()
-        if trm_existing_record:
-            return
-
-        new_trm_record = TRM(date=trm_data.date, value=trm_data.value)
-        self.db_session.add(new_trm_record)
-        self.db_session.commit()
+        return query.order_by(TRM.date.asc() if sort_order == "asc" else TRM.date.desc())

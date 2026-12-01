@@ -23,7 +23,3 @@ the tests truncate only tables explicitly qualified within it. Interrupted
 runs can leave `banrepco_test_<random hex>` schemas behind. Inspect their
 contents and ownership before removing them manually. Use a dedicated database
 even with this isolation, and do not run other sessions against the test schema.
-
-The scheduler tests mock the upstream fetches but exercise the real job and
-database persistence code. They do not run the scheduler loop, test network
-fetching, or validate behavior under concurrent scheduler jobs.

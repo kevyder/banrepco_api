@@ -1,12 +1,10 @@
 """PostgreSQL integration tests; see README.md in this directory for setup."""
 
-import importlib
 import os
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
-from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -16,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from fastapi_pagination import add_pagination
 from pydantic import ValidationError
-from sqlalchemy import create_engine, inspect, select, text
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
@@ -87,7 +85,7 @@ def pg_engine(postgres_schema):
 @pytest.fixture
 def pg_client(pg_engine):
     # Use a private app and a fresh session per request: no global overrides or
-    # cross-thread session sharing with other tests or the scheduler.
+    # cross-thread session sharing with other tests.
     app = FastAPI()
     app.add_exception_handler(ValidationError, validation_exception_handler)
     app.include_router(inflation.router, prefix="/v1")
@@ -216,40 +214,3 @@ def test_inflation_range_specific_and_missing(pg_client, sample_data):
 )
 def test_invalid_endpoint_parameters(pg_client, path, params):
     assert pg_client.get(path, params=params).status_code == 422
-
-
-def test_scheduler_jobs_persist_and_are_idempotent(pg_engine, pg_client, monkeypatch):
-    monkeypatch.setenv("BANREP_WEB_SERVICE_URL", "https://example.invalid")
-    monkeypatch.setenv("INFLATION_WEB_SERVICE_URL", "https://example.invalid")
-    daily = importlib.import_module("src.jobs.tasks.get_daily_trm")
-    monthly = importlib.import_module("src.jobs.tasks.get_monthly_inflation")
-
-    # Patch each job's local reference rather than the application-wide
-    # database_session; the job commits using an independent real session.
-    job_db = SimpleNamespace(get_db=lambda: iter([Session(pg_engine)]))
-    monkeypatch.setattr(daily, "database_session", job_db)
-    monkeypatch.setattr(monthly, "database_session", job_db)
-    monkeypatch.setattr(daily, "get_daily_trm", lambda: (date(2024, 3, 1), 3900.5))
-    monkeypatch.setattr(
-        monthly,
-        "get_monthly_inflation",
-        lambda: {
-            "year": 2024,
-            "month": 3,
-            "target": 3.0,
-            "inflation": 7.5,
-        },
-    )
-    for _ in range(2):
-        daily.get_daily_trm_job()
-        monthly.get_monthly_inflation_job()
-
-    with Session(pg_engine) as session:
-        assert len(session.scalars(select(TRM)).all()) == 1
-        assert len(session.scalars(select(Inflation)).all()) == 1
-    response = pg_client.get("/v1/trm/by-date", params={"specific_date": "2024-03-01"})
-    assert response.status_code == 200
-    assert response.json() == {"date": "2024-03-01", "value": 3900.5}
-    response = pg_client.get("/v1/inflation/2024/3")
-    assert response.status_code == 200
-    assert response.json() == {"year": 2024, "month": 3, "annual_inflation_rate": 7.5, "target": 3.0}

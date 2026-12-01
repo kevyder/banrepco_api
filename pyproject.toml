@@ -13,9 +13,6 @@ dependencies = [
     "sqlalchemy==2.1.9",
     "uvicorn==0.55.0",
     "pydantic==2.14.4",
-    "schedule==1.2.2",
-    "requests==2.34.2",
-    "xmltodict==1.0.4",
 ]
 
 [dependency-groups]
@@ -25,9 +22,9 @@ test = [
     "pytest-cov==7.1.0",
 ]
 dev = [
-    "pre-commit==4.6.0",
-    "ruff==0.15.15",
-    "library-skills==0.0.5",
+    "pre-commit==4.7.0",
+    "ruff==0.17.6",
+    "library-skills==0.0.21",
 ]
 
 [tool.uv]
