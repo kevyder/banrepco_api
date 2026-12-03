@@ -8,7 +8,7 @@ A FastAPI-based API enabling access to Bank of the Republic of Colombia (BanRep)
 
 ### Requirements
 
-- Python **3.13+** (required for local development)
+- Python **3.15.2** and **uv 0.13.12** (versions used for local development and CI)
 - Docker (optional, for container-based dev/test)
 
 ### 1. Environment Variables
@@ -167,7 +167,7 @@ Pre-commit hooks run ruff automatically — see `.pre-commit-config.yaml`.
 
 ## Important Gotchas / Notes
 
-- **Python version:** 3.13+ is strictly required.
+- **Python version:** The project supports Python 3.15.x and pins 3.15.2.
 - **Dependency management:** Use only uv+uv.lock for installation. Do not use Poetry, even if it's mentioned elsewhere.
 - **Mixing tools:** Never mix uv and Poetry commands or environments; you will break the local/CI contract.
 - **Database configuration:** Compose overrides `DATABASE_URL` from `.env`; local processes must set their own PostgreSQL `DATABASE_URL`.

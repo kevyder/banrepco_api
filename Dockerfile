@@ -1,6 +1,6 @@
-FROM python:3.13.9-slim
+FROM python:3.15.2-slim
 
-ENV UV_VERSION=0.11.8
+ENV UV_VERSION=0.13.12
 ENV UV_PROJECT_ENVIRONMENT="/usr/local/"
 
 # Set working directory

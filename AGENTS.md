@@ -13,5 +13,5 @@
 - Full suite: `docker compose -f docker-compose.test.yml run --rm --build banrepco-api-test`
 - One test: `docker compose -f docker-compose.test.yml run --rm --build banrepco-api-test uv run --group test pytest tests/v1/test_trm_api.py::test_get_trm_data`
 - The default tests use in-memory SQLite. PostgreSQL integration tests are skipped unless `POSTGRES_TEST_DATABASE_URL` points to a dedicated PostgreSQL test database; see `tests/integration/README.md` for isolation and setup.
-- Use `uv` and the checked-in `uv.lock`; the image pins Python 3.13.9. For lint and format checks, use `uv run ruff check .` and `uv run ruff format --check .`. Ruff is configured in `pyproject.toml`; `setup.cfg` contains legacy tool settings.
+- Use `uv` 0.13.12 and the checked-in `uv.lock`; the image pins Python 3.15.2. For lint and format checks, use `uv run ruff check .` and `uv run ruff format --check .`. Ruff is configured in `pyproject.toml`; `setup.cfg` contains legacy tool settings.
 - When bumping the version in `pyproject.toml`, also update `APP_VERSION` in `src/routes/health.py` and the hard-coded assertions in `tests/test_health.py`.

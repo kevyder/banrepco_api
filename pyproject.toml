@@ -3,7 +3,7 @@ name = "banrepco-api"
 version = "0.1.0"
 description = "Useful catalog of APIs for the Bank of the Republic of Colombia"
 authors = [{ name = "Kevin Rodríguez", email = "kyrodriguez97@gmail.com" }]
-requires-python = ">=3.13,<3.15"
+requires-python = ">=3.15,<3.16"
 readme = "README.md"
 dependencies = [
     "alembic==1.20.1",
