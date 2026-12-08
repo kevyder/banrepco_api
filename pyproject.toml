@@ -7,7 +7,7 @@ requires-python = ">=3.15,<3.16"
 readme = "README.md"
 dependencies = [
     "alembic==1.20.1",
-    "fastapi-pagination==0.16.3",
+    "fastapi-pagination==0.16.4",
     "fastapi[standard]==0.165.0",
     "psycopg[binary]==3.3.9",
     "sqlalchemy==2.1.9",
