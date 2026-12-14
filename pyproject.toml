@@ -11,7 +11,7 @@ dependencies = [
     "fastapi[standard]==0.165.0",
     "psycopg[binary]==3.3.9",
     "sqlalchemy==2.1.9",
-    "uvicorn==0.55.0",
+    "uvicorn==0.56.0",
     "pydantic==2.14.4",
 ]
 
